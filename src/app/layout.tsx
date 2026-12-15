@@ -6,8 +6,18 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
-  title: "ClickAndFax — Upload. Click. Fax. Done.",
-  description: "Send a fax online without a fax machine. Prepare your PDF securely in your browser. Fax delivery is coming soon.",
+  title: "ClickAndFax | Send a Fax Online",
+  description: "Prepare your PDF locally in your browser. ClickAndFax fax delivery is coming soon.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   metadataBase: new URL("https://www.clickandfax.com"),
   alternates: { canonical: "/" },
 };
