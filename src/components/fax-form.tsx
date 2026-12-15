@@ -2,8 +2,9 @@
 
 import { ChangeEvent, DragEvent, useCallback, useRef, useState } from "react";
 import { getDocument, GlobalWorkerOptions, version as pdfjsVersion } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { AlertCircle, ArrowRight, ChevronDown, FileText, LockKeyhole, LoaderCircle, RefreshCw, ShieldCheck, UploadCloud, X } from "lucide-react";
+import { AlertCircle, ArrowRight, ChevronDown, FileCheck2, FileText, LoaderCircle, RefreshCw, ShieldCheck, UploadCloud, X } from "lucide-react";
 import { formatUSPhone, isValidUSFaxNumber } from "@/lib/fax";
+import { browserPrivacyCopy } from "@/lib/privacy-copy";
 
 GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsVersion}/pdf.worker.min.mjs`;
 
@@ -74,7 +75,7 @@ export function FaxForm() {
           <p className="eyebrow">FAX PREVIEW</p>
           <h2 id="form-title">Prepare your fax</h2>
         </div>
-        <span className="secure-badge"><LockKeyhole aria-hidden="true" /> Private by design</span>
+        <span className="secure-badge"><FileCheck2 aria-hidden="true" /> Browser-only checks</span>
       </div>
 
       <div className="form-step">
@@ -82,9 +83,9 @@ export function FaxForm() {
         {file ? (
           <div className="file-row">
             <span className="file-icon"><FileText aria-hidden="true" /></span>
-            <div className="file-details"><strong title={file.name}>{file.name}</strong><span>{formatFileSize(file.size)}{pages ? ` · ${pages} ${pages === 1 ? "page" : "pages"}` : " · Reading PDF…"}</span></div>
-            <button className="icon-button" type="button" aria-label="Remove document" onClick={() => { setFile(null); setPages(null); }}><X aria-hidden="true" /></button>
-            <button className="replace-link" type="button" onClick={() => fileInput.current?.click()}><RefreshCw aria-hidden="true" /> Replace</button>
+            <div className="file-details"><strong title={file.name} tabIndex={0} aria-label={`Selected PDF: ${file.name}`}>{file.name}</strong><span>{formatFileSize(file.size)}{pages ? ` · ${pages} ${pages === 1 ? "page" : "pages"}` : " · Reading PDF…"}</span></div>
+            <div className="file-actions"><button className="icon-button" type="button" aria-label="Remove document" onClick={() => { setFile(null); setPages(null); }}><X aria-hidden="true" /></button>
+            <button className="replace-link" type="button" onClick={() => fileInput.current?.click()}><RefreshCw aria-hidden="true" /> Replace</button></div>
           </div>
         ) : (
           <div className={`drop-zone${dragging ? " is-dragging" : ""}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={handleDrop}>
@@ -98,7 +99,7 @@ export function FaxForm() {
 
       <div className="form-step">
         <div className="step-label"><span className="step-number">2</span><div><h3>Destination fax</h3><p>US numbers only for now</p></div></div>
-        <label className="sr-only" htmlFor="fax-number">US fax number</label>
+        <label className="phone-label" htmlFor="fax-number"><span>US fax number</span><span>Example: (555) 555-0123</span></label>
         <div className={`phone-control${phoneInvalid || phoneMissing ? " has-error" : ""}`}>
           <span className="country-code" aria-label="United States country code plus one"><span aria-hidden="true">US</span> +1 <ChevronDown className="chevron" aria-hidden="true" /></span>
           <input id="fax-number" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="(555) 555-0123" value={phone} onChange={(event) => setPhone(formatUSPhone(event.target.value))} onBlur={() => setPhoneTouched(true)} aria-invalid={phoneInvalid || phoneMissing} aria-describedby={phoneInvalid || phoneMissing ? "phone-error" : "phone-hint"} />
@@ -108,12 +109,12 @@ export function FaxForm() {
 
       <div className="form-step summary-step">
         <div className="step-label"><span className="step-number">3</span><div><h3>Review and send</h3><p>Check everything before sending</p></div></div>
-        <div className="summary-row"><span>Document</span><strong>{file?.name ?? "No document selected"}</strong></div>
+        <div className="summary-row"><span>Document</span><strong className="filename-summary" title={file?.name} tabIndex={file ? 0 : undefined}>{file?.name ?? "No document selected"}</strong></div>
         <div className="summary-row"><span>To</span><strong>{phone ? `+1 ${phone}` : "No fax number entered"}</strong></div>
         {file && pages && <div className="summary-row"><span>Pages</span><strong>{pages}</strong></div>}
         <button className="send-button" type="button" disabled aria-disabled="true" title="Fax delivery is coming soon.">Send Fax <ArrowRight aria-hidden="true" /></button>
         <p className="coming-soon"><LoaderCircle aria-hidden="true" /> Fax delivery is coming soon.</p>
-        <p className="privacy-note"><ShieldCheck aria-hidden="true" /> Your document stays in this browser and is never uploaded.</p>
+        <p className="privacy-note"><ShieldCheck aria-hidden="true" /> {browserPrivacyCopy}</p>
       </div>
     </section>
   );
